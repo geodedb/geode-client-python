@@ -4,8 +4,14 @@
 # =============================================================================
 
 include:
+  - component: gitlab.devnw.com/platform/ci-catalog/mr-policy@v1.64.2
+    inputs:
+      image: registry.devnw.com/platform/ci-catalog/signing@sha256:405efbbaeddf74d176b399ac470d574eb92e548b2d5481f0897c50c559df798c
+  - project: platform/ci-catalog
+    file: /workflow.yml
+    ref: v1.64.2
   # Install dependencies and create virtual environment
-  - component: gitlab.com/devnw/ci-catalog/python-install@a2054f9a5ee951bb49b5cccd8c17200901999c00
+  - component: gitlab.devnw.com/platform/ci-catalog/python-install@v1.59.0
     inputs:
       tags: [company, linux, x86]
       stage: build
@@ -14,7 +20,7 @@ include:
       requirements_file: "requirements.txt"
 
   # Lint with black, ruff, and optionally mypy
-  - component: gitlab.com/devnw/ci-catalog/python-lint@a2054f9a5ee951bb49b5cccd8c17200901999c00
+  - component: gitlab.devnw.com/platform/ci-catalog/python-lint@v1.59.0
     inputs:
       tags: [company, linux, x86]
       stage: lint
@@ -26,7 +32,7 @@ include:
       run_mypy: false  # Enable when type hints are complete
 
   # One unit-test pass produces coverage and enforces the existing 80% gate.
-  - component: gitlab.com/devnw/ci-catalog/python-coverage@a2054f9a5ee951bb49b5cccd8c17200901999c00
+  - component: gitlab.devnw.com/platform/ci-catalog/python-coverage@v1.59.0
     inputs:
       tags: [company, linux, x86]
       stage: test
@@ -38,7 +44,7 @@ include:
       output_dir: "coverage"
 
   # Benchmarks (using @main until released)
-  - component: gitlab.com/devnw/ci-catalog/python-benchmark@a2054f9a5ee951bb49b5cccd8c17200901999c00
+  - component: gitlab.devnw.com/platform/ci-catalog/python-benchmark@v1.59.0
     inputs:
       tags: [company, linux, x86]
       stage: benchmark
@@ -47,28 +53,28 @@ include:
       benchmark_path: "benchmarks/"
 
   # Security scanning
-  - component: gitlab.com/devnw/ci-catalog/security-gitleaks@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/security-gitleaks@v1.58.0
     inputs:
       tags: [company, linux, x86]
 
   # SBOM generation and scanning
-  - component: gitlab.com/devnw/ci-catalog/sbom-generate@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-generate@v1.58.0
     inputs:
       tags: [company, linux, x86]
 
-  - component: gitlab.com/devnw/ci-catalog/sbom-scan@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-scan@v1.58.0
     inputs:
       tags: [company, linux, x86]
 
   # Release creation
-  - component: gitlab.com/devnw/ci-catalog/release-semantic@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/release-semantic@v1.58.0
     inputs:
       release_auth: job_token
       tags: [company, linux, x86]
       stage: release
 
   # PyPI Publishing (OIDC trusted publishing)
-  - component: gitlab.com/devnw/ci-catalog/python-publish@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/python-publish@v1.58.0
     inputs:
       tags: [company, linux, x86]
       stage: publish
@@ -78,18 +84,6 @@ include:
       environment: "pypi"
       needs: "python-install"
 
-workflow:
-  # An open MR owns push validation; keep schedules, API, trigger,
-  # parent pipelines, tags and manual runs admitted as before.
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
-      when: never
-    - when: always
-  # SRE-172: a newer commit on the same ref cancels the superseded pipeline's
-  # interruptible (validation) jobs. Release/deploy jobs stay non-interruptible.
-  auto_cancel:
-    on_job_failure: all
-    on_new_commit: interruptible
 
 default:
   # x86: the python:3.12 image is amd64-only. Jobs tagged only company,linux
@@ -162,7 +156,7 @@ mypy:
     - when: on_success
   interruptible: true
   stage: lint
-  image: registry.gitlab.com/devnw/ci-catalog/python:3.12
+  image: registry.gitlab.devnw.com/platform/ci-catalog/python:3.12
   before_script:
     - |
       if [ -d ".venv" ]; then
@@ -184,7 +178,7 @@ test:property:
   extends: .python-validation-cache
   interruptible: true
   stage: test
-  image: registry.gitlab.com/devnw/ci-catalog/python:3.12
+  image: registry.gitlab.devnw.com/platform/ci-catalog/python:3.12
   before_script:
     - |
       if [ -d ".venv" ]; then
@@ -220,7 +214,7 @@ test:property:
 test:min-deps:
   interruptible: true
   stage: test
-  image: registry.gitlab.com/devnw/ci-catalog/python:3.12
+  image: registry.gitlab.devnw.com/platform/ci-catalog/python:3.12
   needs: []
   script:
     - python scripts/check_min_deps.py
@@ -235,7 +229,7 @@ test:integration:
   extends: .python-validation-cache
   interruptible: true
   stage: integration
-  image: registry.gitlab.com/devnw/ci-catalog/python:3.12
+  image: registry.gitlab.devnw.com/platform/ci-catalog/python:3.12
   services:
     - name: geodedb/geode:0.8.27@sha256:2c5a9b856ab7ba4b12e6bc88786a663c3321270eec308bde5f8f9028fa69bb85
       alias: geode
@@ -299,7 +293,7 @@ pages:
   extends: .python-validation-cache
   interruptible: false
   stage: pages
-  image: registry.gitlab.com/devnw/ci-catalog/python:3.12
+  image: registry.gitlab.devnw.com/platform/ci-catalog/python:3.12
   before_script:
     - |
       if [ -d ".venv" ]; then
