@@ -13,7 +13,7 @@ include:
   # Install dependencies and create virtual environment
   - component: gitlab.devnw.com/platform/ci-catalog/python-install@v1.59.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: build
       python_version: "3.12"
       cache_lockfile: "requirements.txt"
@@ -22,7 +22,7 @@ include:
   # Lint with black, ruff, and optionally mypy
   - component: gitlab.devnw.com/platform/ci-catalog/python-lint@v1.59.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: lint
       python_version: "3.12"
       cache_lockfile: "requirements.txt"
@@ -34,7 +34,7 @@ include:
   # One unit-test pass produces coverage and enforces the existing 80% gate.
   - component: gitlab.devnw.com/platform/ci-catalog/python-coverage@v1.59.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: test
       python_version: "3.12"
       cache_lockfile: "requirements.txt"
@@ -46,7 +46,7 @@ include:
   # Benchmarks (using @main until released)
   - component: gitlab.devnw.com/platform/ci-catalog/python-benchmark@v1.59.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: benchmark
       python_version: "3.12"
       cache_lockfile: "requirements.txt"
@@ -55,28 +55,28 @@ include:
   # Security scanning
   - component: gitlab.devnw.com/platform/ci-catalog/security-gitleaks@v1.58.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
 
   # SBOM generation and scanning
   - component: gitlab.devnw.com/platform/ci-catalog/sbom-generate@v1.58.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
 
   - component: gitlab.devnw.com/platform/ci-catalog/sbom-scan@v1.58.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
 
   # Release creation
   - component: gitlab.devnw.com/platform/ci-catalog/release-semantic@v1.58.0
     inputs:
       release_auth: job_token
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: release
 
   # PyPI Publishing (OIDC trusted publishing)
   - component: gitlab.devnw.com/platform/ci-catalog/python-publish@v1.58.0
     inputs:
-      tags: [company, linux, x86]
+      tags: [company, linux, amd64]
       stage: publish
       python_version: "3.12"
       cache_lockfile: "requirements.txt"
@@ -91,7 +91,7 @@ default:
   tags:
     - company
     - linux
-    - x86
+    - amd64
 
 stages:
   - build
